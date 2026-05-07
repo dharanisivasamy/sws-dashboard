@@ -3,52 +3,137 @@ import axios from "axios";
 
 function App() {
   const [files, setFiles] = useState<File[]>([]);
+  const [message, setMessage] = useState("");
   const [progress, setProgress] = useState(0);
 
   const handleUpload = async () => {
-    const formData = new FormData();
+    setProgress(0);
+setMessage("");
+   const formData = new FormData();
 
-    for (let file of files) {
-      formData.append("files", file);
-    }
+if (files.length > 3) {
+  setMessage(
+    `Upload in progress — processing ${files.length} files in background`
+  );
+}
+
+for (let file of files) {
+  formData.append("files", file);
+}
 
     await axios.post("http://localhost:5000/upload", formData, {
       onUploadProgress: (data) => {
         const percent = Math.round(
-          (data.loaded * 100) / data.total
-        );
+  (data.loaded * 100) / (data.total || 1)
+);
 
         setProgress(percent);
       },
     });
 
-    alert("Files uploaded successfully");
+   setMessage("Files uploaded successfully");
   };
 
-  return (
-    <div style={{ padding: "30px" }}>
-      <h1>Document Dashboard</h1>
-
-      <input
-        type="file"
-        multiple
-        accept=".pdf"
-        onChange={(e) => {
-          if (e.target.files) {
-            setFiles(Array.from(e.target.files));
-          }
+ return (
+  <div
+    style={{
+      minHeight: "100vh",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      backgroundColor: "#f4f8ff",
+    }}
+  >
+    <div
+      style={{
+        background: "white",
+        padding: "40px",
+        borderRadius: "16px",
+        width: "500px",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+      }}
+    >
+      <h1
+        style={{
+          color: "#2563eb",
+          textAlign: "center",
         }}
-      />
+      >
+        Document Dashboard
+      </h1>
 
-      <br /><br />
+      <div
+  style={{
+    marginTop: "20px",
+    marginBottom: "20px",
+  }}
+>
+  <input
+    type="file"
+    multiple
+    accept=".pdf"
+    onChange={(e) => {
+      if (e.target.files) {
+        setFiles(Array.from(e.target.files));
+      }
+    }}
+  />
 
-      <button onClick={handleUpload}>
-        Upload Files
+  <p style={{ color: "#2563eb" }}>
+    {files.length} file(s) selected
+  </p>
+</div>
+
+      <button
+        onClick={handleUpload}
+        style={{
+          width: "100%",
+          padding: "12px",
+          backgroundColor: "#2563eb",
+          color: "white",
+          border: "none",
+          borderRadius: "8px",
+          cursor: "pointer",
+          fontSize: "16px",
+        }}
+      >
+        {progress > 0 && progress < 100
+  ? "Uploading..."
+  : "Upload Files"}
       </button>
 
-      <h2>Upload Progress: {progress}%</h2>
+      <div
+        style={{
+          marginTop: "20px",
+          background: "#dbeafe",
+          borderRadius: "10px",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          style={{
+            width: `${progress}%`,
+            background: "#2563eb",
+            color: "white",
+            padding: "10px",
+            textAlign: "center",
+          }}
+        >
+          {progress}%
+        </div>
+      </div>
+
+      <h3
+        style={{
+          marginTop: "20px",
+          color: "#2563eb",
+        }}
+      >
+        {message}
+      </h3>
     </div>
-  );
+  </div>
+);
 }
 
 export default App;
