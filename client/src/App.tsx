@@ -1,10 +1,19 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import axios from "axios";
 
 function App() {
   const [files, setFiles] = useState<File[]>([]);
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState(0);
+  const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
+  useEffect(() => {
+  fetchFiles();
+}, []);
+
+const fetchFiles = async () => {
+  const res = await axios.get("http://localhost:5000/files");
+  setUploadedFiles(res.data);
+};
 
   const handleUpload = async () => {
     setProgress(0);
@@ -32,6 +41,7 @@ for (let file of files) {
     });
 
    setMessage("Files uploaded successfully");
+   fetchFiles();
   };
 
  return (
@@ -131,6 +141,48 @@ for (let file of files) {
       >
         {message}
       </h3>
+      <div style={{ marginTop: "30px" }}>
+  <h2 style={{ color: "#2563eb" }}>
+    Document Library
+  </h2>
+
+  {uploadedFiles.map((file, index) => (
+    <div
+      key={index}
+      style={{
+        border: "1px solid #dbeafe",
+        padding: "12px",
+        borderRadius: "10px",
+        marginTop: "10px",
+      }}
+    >
+      <p>
+        <strong>Name:</strong> {file.name}
+      </p>
+
+      <p>
+        <strong>Size:</strong> {file.size}
+      </p>
+
+      <p>
+        <strong>Upload Date:</strong>{" "}
+        {new Date(file.uploaded).toLocaleString()}
+      </p>
+
+      <a
+        href={file.url}
+        target="_blank"
+        style={{
+          color: "#2563eb",
+          textDecoration: "none",
+          fontWeight: "bold",
+        }}
+      >
+        Download
+      </a>
+    </div>
+  ))}
+</div>
     </div>
   </div>
 );
