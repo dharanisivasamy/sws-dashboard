@@ -6,6 +6,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
+  const [fileStatuses, setFileStatuses] = useState<any[]>([]);
   useEffect(() => {
   fetchFiles();
 }, []);
@@ -37,6 +38,16 @@ for (let file of files) {
 );
 
         setProgress(percent);
+        setFileStatuses((prev: any[]) =>
+  prev.map((file) => ({
+    ...file,
+    progress: percent,
+    status:
+      percent === 100
+        ? "complete"
+        : "uploading",
+  }))
+);
       },
     });
 
@@ -82,11 +93,22 @@ for (let file of files) {
     type="file"
     multiple
     accept=".pdf"
-    onChange={(e) => {
-      if (e.target.files) {
-        setFiles(Array.from(e.target.files));
-      }
-    }}
+   onChange={(e) => {
+  if (e.target.files) {
+    const selectedFiles = Array.from(e.target.files);
+
+    setFiles(selectedFiles);
+
+    const initialStatuses = selectedFiles.map((file) => ({
+      name: file.name,
+      size: (file.size / 1024).toFixed(2) + " KB",
+      progress: 0,
+      status: "pending",
+    }));
+
+    setFileStatuses(initialStatuses);
+  }
+}}
   />
 
   <p style={{ color: "#2563eb" }}>
@@ -139,6 +161,48 @@ for (let file of files) {
           color: "#2563eb",
         }}
       >
+        <div style={{ marginTop: "20px" }}>
+  {fileStatuses.map((file, index) => (
+    <div
+      key={index}
+      style={{
+        border: "1px solid #dbeafe",
+        borderRadius: "10px",
+        padding: "12px",
+        marginBottom: "10px",
+      }}
+    >
+      <p>
+        <strong>{file.name}</strong>
+      </p>
+
+      <p>Size: {file.size}</p>
+
+      <p>Status: {file.status}</p>
+
+      <div
+        style={{
+          background: "#dbeafe",
+          borderRadius: "10px",
+          overflow: "hidden",
+          marginTop: "10px",
+        }}
+      >
+        <div
+          style={{
+            width: `${file.progress}%`,
+            background: "#2563eb",
+            color: "white",
+            padding: "6px",
+            textAlign: "center",
+          }}
+        >
+          {file.progress}%
+        </div>
+      </div>
+    </div>
+  ))}
+</div>
         {message}
       </h3>
       <div style={{ marginTop: "30px" }}>
