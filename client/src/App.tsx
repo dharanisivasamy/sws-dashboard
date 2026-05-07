@@ -9,10 +9,19 @@ function App() {
   const [progress, setProgress] = useState(0);
   const [uploadedFiles, setUploadedFiles] = useState<any[]>([]);
   const [fileStatuses, setFileStatuses] = useState<any[]>([]);
+  const [notifications, setNotifications] = useState<any[]>([]);
+const [showNotifications, setShowNotifications] = useState(false);
   useEffect(() => {
   fetchFiles();
 
   socket.on("uploadComplete", (data) => {
+    setNotifications((prev: any[]) => [
+  {
+    message: data.message,
+    time: new Date(data.timestamp).toLocaleTimeString(),
+  },
+  ...prev,
+]);
     setMessage(
       `${data.message} at ${new Date(
         data.timestamp
@@ -65,7 +74,6 @@ for (let file of files) {
       },
     });
 
-   setMessage("Files uploaded successfully");
    fetchFiles();
   };
 
@@ -88,6 +96,80 @@ for (let file of files) {
         boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
       }}
     >
+      <div
+  style={{
+    display: "flex",
+    justifyContent: "flex-end",
+    position: "relative",
+  }}
+>
+  <button
+    onClick={() =>
+      setShowNotifications(!showNotifications)
+    }
+    style={{
+      background: "none",
+      border: "none",
+      fontSize: "24px",
+      cursor: "pointer",
+    }}
+  >
+    🔔
+  </button>
+
+  {notifications.length > 0 && (
+    <span
+      style={{
+        position: "absolute",
+        top: "-5px",
+        right: "-5px",
+        background: "red",
+        color: "white",
+        borderRadius: "50%",
+        padding: "2px 8px",
+        fontSize: "12px",
+      }}
+    >
+      {notifications.length}
+    </span>
+  )}
+</div>
+{showNotifications && (
+  <div
+    style={{
+      background: "white",
+      border: "1px solid #dbeafe",
+      borderRadius: "10px",
+      padding: "10px",
+      marginTop: "10px",
+      marginBottom: "20px",
+      maxHeight: "200px",
+      overflowY: "auto",
+    }}
+  >
+    <h3 style={{ color: "#2563eb" }}>
+      Notifications
+    </h3>
+
+    {notifications.length === 0 ? (
+      <p>No notifications</p>
+    ) : (
+      notifications.map((note, index) => (
+        <div
+          key={index}
+          style={{
+            borderBottom: "1px solid #dbeafe",
+            padding: "8px 0",
+          }}
+        >
+          <p>{note.message}</p>
+
+          <small>{note.time}</small>
+        </div>
+      ))
+    )}
+  </div>
+)}
       <h1
         style={{
           color: "#2563eb",
@@ -169,12 +251,12 @@ for (let file of files) {
         </div>
       </div>
 
-      <h3
-        style={{
-          marginTop: "20px",
-          color: "#2563eb",
-        }}
-      >
+      <div
+  style={{
+    marginTop: "20px",
+    color: "#2563eb",
+  }}
+>
         <div style={{ marginTop: "20px" }}>
   {fileStatuses.map((file, index) => (
     <div
@@ -218,7 +300,7 @@ for (let file of files) {
   ))}
 </div>
         {message}
-      </h3>
+      </div>
       <div style={{ marginTop: "30px" }}>
   <h2 style={{ color: "#2563eb" }}>
     Document Library
