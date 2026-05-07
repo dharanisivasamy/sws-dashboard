@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
+import { io } from "socket.io-client";
 import axios from "axios";
 
 function App() {
+  const socket = io("http://localhost:5000");
   const [files, setFiles] = useState<File[]>([]);
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState(0);
@@ -9,6 +11,18 @@ function App() {
   const [fileStatuses, setFileStatuses] = useState<any[]>([]);
   useEffect(() => {
   fetchFiles();
+
+  socket.on("uploadComplete", (data) => {
+    setMessage(
+      `${data.message} at ${new Date(
+        data.timestamp
+      ).toLocaleTimeString()}`
+    );
+  });
+
+  return () => {
+    socket.off("uploadComplete");
+  };
 }, []);
 
 const fetchFiles = async () => {

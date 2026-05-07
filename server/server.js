@@ -3,8 +3,16 @@ const cors = require("cors");
 const multer = require("multer");
 const fs = require("fs");
 const path = require("path");
+const http = require("http");
+const { Server } = require("socket.io");
 const app = express();
+const server = http.createServer(app);
 
+const io = new Server(server, {
+  cors: {
+    origin: "*",
+  },
+});
 app.use(cors());
 app.use("/uploads", express.static("uploads"));
 const storage = multer.diskStorage({
@@ -17,6 +25,15 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 app.post("/upload", upload.array("files"), (req, res) => {
+  const fileCount = req.files.length;
+
+  const notification = {
+    message: `${fileCount} file(s) uploaded successfully`,
+    timestamp: new Date(),
+  };
+
+  io.emit("uploadComplete", notification);
+
   res.json({
     message: "Files uploaded successfully",
     files: req.files,
@@ -46,6 +63,6 @@ app.get("/files", (req, res) => {
     res.json(fileData);
   });
 });
-app.listen(5000, () => {
+server.listen(5000, () => {
   console.log("Server running on port 5000");
 });
